@@ -10,8 +10,7 @@ from polymage.media.image_media import ImageMedia
 from polymage.agent.instruct_agent import InstructAgent
 from polymage.agent.image_captioner_agent import ImageCaptionerAgent
 from polymage.agent.image_generator_agent import ImageGeneratorAgent
-from polymage.platform.lmstudio import LMStudioPlatform
-from polymage.platform.drawthings import DrawThingsPlatform
+from polymage.platform.groq import GroqPlatform
 from polymage.platform.cloudflare import CloudflarePlatform
 
 """
@@ -30,9 +29,8 @@ SAVE_IMAGE_DIR = os.path.expanduser("~/Downloads/")
 #
 # We use 2 plaforms, both need to be started and ready to receive requests
 #
-lmstudio = LMStudioPlatform(host='127.0.0.1:1234')
-drawthings = DrawThingsPlatform(host='127.0.0.1:7860')
-cloudflare = CloudflarePlatform()
+groq = GroqPlatform(api_key=os.environ['GROQ_API_KEY'])
+cloudflare = CloudflarePlatform(api_id=os.environ['CLOUDFLARE_ID'], api_key=os.environ['CLOUDFLARE_TOKEN'])
 
 #
 # captioner agent
@@ -42,7 +40,7 @@ Describe the visual content of the image in detail, focusing solely on the objec
 Do not mention or include any text, watermarks, signatures, logos, or other elements that may appear in the image.
 FORMAT the image description as one paragraph
 """
-captioner = ImageCaptionerAgent(platform=lmstudio, model="qwen/qwen3-vl-30b")
+captioner = ImageCaptionerAgent(platform=groq, model="meta-llama/llama-4-scout-17b-16e-instruct")
 
 #
 # prompt creator agent
@@ -69,9 +67,8 @@ json_schema = {
     "required": ["prompts"]
 }
 
-multi_prompter = InstructAgent(platform=lmstudio, model="qwen/qwen3-vl-30b", response_model=json_schema, system_prompt=SYSTEM_PROMPT)
+multi_prompter = InstructAgent(platform=groq, model="openai/gpt-oss-120b", response_model=json_schema, system_prompt=SYSTEM_PROMPT)
 
-#illustrator = ImageGeneratorAgent(platform=drawthings, model="zimage_turbo")
 illustrator = ImageGeneratorAgent(platform=cloudflare, model="flux-1-schnell")
 
 #
@@ -111,6 +108,7 @@ def main(file_paths):
 
         # call the multi_prompter Agent to get a list of text2image prompts
         response = multi_prompter.run(prompt=image_description)
+        print(response)
         prompt_list = parse_json(response)
 
         # loop on the text2image prompt list
