@@ -1,0 +1,12 @@
+[project]
+name = "examples"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "instructor>=1.13.0",
+    "json-repair>=0.54.2",
+    "pillow>=12.0.0",
+    "pydantic>=2.12.5",
+]
